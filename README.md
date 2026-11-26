@@ -1,45 +1,35 @@
 # O3
 
-O3 means **O**pen-source **O**FDM simulation platform based on **O**ctave.
-The simulation platform contains baseband processes and algorithms of the OFDM system, including follows
+O3 stands for the **O**pen-source **O**FDM simulation platform built on **O**ctave.
+The platform covers the baseband processing and algorithms of an OFDM system, including:
 
 - Modulation and demodulation
 - Encoding and decoding
 - Coarse and fine time synchronization
-- Channel estimation
-- OFDM Backscatter
+- Channel estimation (TODO)
+- OFDM backscatter (TODO)
 
-In addition, the frame structure and transmission parameters are refered from the IEEE 802.11 standard, which is the well-known wireless standard, but are not guaranteed to be compatible with it.
+The frame structure and the transmission parameters are taken from the IEEE 802.11
+standard, but they are not guaranteed to be
+compatible with it.
 
-Note that the architecture of this project is under refactoring, so the functions may not work well.
+Note that the architecture of this project is under refactoring, so some functions may
+not work correctly.
 
 ## Configuration
 
-If this is the first time to use Octave, please install the follows Octave forge packages in the command line of Octave:
+If this is the first time to use Octave, install the Octave Forge packages from the
+Octave command line:
 
-    pkg install -forge control signal communications
+    pkg install -forge control signal ommunications
 
-It will download forge packages without super user privilege.
-Before running the scripts, the configuration is required:
+Before running the scripts, load the package and the frame parameters:
 
     pkg load communications
     IEEE80211ac_GlobalVariables
 
-## Incompatible Scripts
-
-This project was based on MATLAB, it works when the version is later than MATLAB 2017a.
-However, since MATLAB is not open source, and I don't have the license anymore.
-This project will transfer to Octave instead.
-Unfortunately, Octave lacks some functions, such as scrambler and channel model.
-Some scripts does not support, for now.
-
-    simulation_FS_backscatter
-    simulation_OFDM_BER
-    simulation_OFDM_MIMO
-    test_convolutional_code
-
 ## MATLAB version
 
-In 2023, the project uses Octave instead of MATLAB, no new features of the MATLAB version will be considered.
-The MATLAB version is in the [MATLAB branch](https://github.com/OctHe/OBSP/tree/MATLAB).
-
+The project switched to Octave in 2023, and no new features of the MATLAB version will
+be considered. The MATLAB version is kept in the
+[MATLAB branch](https://github.com/OctHe/OBSP/tree/MATLAB).

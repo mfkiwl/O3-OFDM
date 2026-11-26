@@ -8,8 +8,6 @@
 % cros_results: cross-correlation results of RxBuffer (column vector) 
 % LTF_index: End index of the LTF
 %
-% Copyright (C) 2021-2022, 2024 OctHe
-%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function [cros_results, LTF_index] = SymbolSync(RxBuffer, sync_word, refine)
 

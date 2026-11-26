@@ -1,58 +1,86 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-% OFDM modulation and demodulation
+% OFDM modulation / demodulation test.
 %
-% Copyright (C) 2022-2023  Shiyue He (hsy1995313@gmail.com)
+% For every MCS of the IEEE 802.11ac table it modulates random symbols,
+% passes them through the OFDM modulator and demodulator, and checks that
+% every symbol comes back:
 %
-% This program is free software: you can redistribute it and/or modify
-% it under the terms of the GNU General Public License as published by
-% the Free Software Foundation, either version 3 of the License, or
-% (at your option) any later version.
-%
-% This program is distributed in the hope that it will be useful,
-% but WITHOUT ANY WARRANTY; without even the implied warranty of
-% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-% GNU General Public License for more details.
-%
-% You should have received a copy of the GNU General Public License
-% along with this program.  If not, see <http://www.gnu.org/licenses/>.
+%   PASS  every symbol was recovered
+%   FAIL  at least one symbol was wrong (the script then raises an error, so
+%         a scripted run also sees a non-zero exit status)
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 clear;
 close all;
 
+% Module folders: BitDomain / FrequencyDomain / TimeDomain
+addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
+
+%% Model parameters
+pkg load communications;
+
+IEEE80211ac_GlobalVariables;
+
 %% Variables
-Ndata = 52;
-Ntxs = 1;
+Ndata = 52;                 % one OFDM symbol worth of symbols
+Ntxs  = 1;
 
-global MCS_TAB DATA_INDEX PILOT_INDEX N_PILOT N_FFT N_DATA N_CP
+global MCS_TAB MCS_MAX DATA_INDEX PILOT_INDEX N_PILOT N_FFT N_DATA N_CP
 
-%% Modulation and demodulation
-for MCS_Index = 1: 8
+rand('state', 2024);        % fixed seed: a failure can be reproduced
+
+%% OFDM modulator / demodulator roundtrip
+n_pass = 0;
+
+fprintf('\nOFDM modulator / demodulator roundtrip\n');
+
+for MCS_Index = 1: MCS_MAX
+
     Mod = MCS_TAB.mod(MCS_Index);
+
     CSI = zeros(N_FFT, 1);
-    CSI(DATA_INDEX) = ones(N_DATA, 1);
+    CSI(DATA_INDEX)  = ones(N_DATA, 1);
     CSI(PILOT_INDEX) = ones(N_PILOT, 1);
 
-    TxData = randi(Mod, [Ndata, Ntxs]) -1;
+    TxData = randi(Mod, [Ndata, Ntxs]) - 1;
 
     if Mod == 2
-        TxModData = pskmod(TxData, Mod).';
+        TxModData = pskmod(TxData, Mod);
     else
         TxModData = qammod(TxData, Mod);
     end
+
     Payload_t = OFDM_Modulator(TxModData);
-    Payload_f_a = fftshift(fft(Payload_t(N_CP +1: end)) / sqrt(N_FFT), 1);
-    Payload_f_a = Payload_f_a(DATA_INDEX, :);
     Payload_f = OFDM_Demodulator(Payload_t, CSI);
+
     if Mod == 2
         RxData = pskdemod(Payload_f, Mod);
     else
         RxData = qamdemod(Payload_f, Mod);
     end
 
-    %% Error symbol
-    SE = sum(RxData ~= TxData);
+    n_bad = sum(RxData(:) ~= TxData(:));
 
-    disp(['Symbol Errors:' num2str(SE) ' (MCS == ' num2str(MCS_Index) ')']);
+    if n_bad == 0
+        fprintf('  MCS %2d (%3d-QAM) : %4d symbols   PASS\n', ...
+                MCS_Index, Mod, numel(TxData));
+        n_pass = n_pass + 1;
+    else
+        fprintf('  MCS %2d (%3d-QAM) : %4d symbols   FAIL  (%d of %d symbols wrong)\n', ...
+                MCS_Index, Mod, numel(TxData), n_bad, numel(TxData));
+    end
+
+end
+
+%% Verdict
+fprintf('\n');
+if n_pass == MCS_MAX
+    fprintf('=== OFDM MOD: PASS (%d/%d) ===\n\n', n_pass, MCS_MAX);
+else
+    fprintf('=== OFDM MOD: FAIL (%d/%d) ===\n\n', n_pass, MCS_MAX);
+    error('OFDM modulation regression: %d of %d MCS failed the roundtrip.', ...
+          MCS_MAX - n_pass, MCS_MAX);
 end

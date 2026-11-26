@@ -9,8 +9,6 @@
 % M: auto-correlation results of RX_frame (column vector) 
 % pkt_index: estimated packet index, it must be before LTF
 %
-% Copyright (C) 2022-2024 OctHe 
-%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function [M, pkt_index] = PacketDetection(rx_frame, threshold)
 

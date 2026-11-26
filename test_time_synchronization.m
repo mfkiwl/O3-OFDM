@@ -2,17 +2,24 @@
 %
 % Time synchronization results (coarse and fine time sync)
 %
-% Copyright (C) 2021-2024 OctHe
-% 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 clear all;
 close all;
 
-Config('legacy');
+% Module folders: BitDomain / FrequencyDomain / TimeDomain
+addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
+
+%% Model parameters
+% Same parameter source as the OFDM chain (Config.m is retired).
+pkg load communications;
+
+IEEE80211ac_GlobalVariables;
+
 
 %% Variables
-global N_CP 
-global LSTS LLTS
+global N_CP
 
 Nss = 1;
 Nzeros = 100;
@@ -21,13 +28,12 @@ enable_figure = false;
 
 groundtruth = Nzeros + 320;  % ground truth is the end of the LTF
 
-% Preamble
-LSTF = Modulator(LSTS, 'training');
-LLTF = Modulator(LLTS, 'training');
+% Preamble: STF and LTF1 of the 802.11ac preamble
+[LSTF, LLTF] = OFDM_PreambleGenerator(1);
 stream = [zeros(Nzeros, 1); LSTF; LLTF; zeros(Nzeros, 1)];
 
 if enable_figure
-    figure;
+      figure;
     for iss = 1: Nss
         subplot(iss, 1, iss); hold on;
         plot(real([LSTF(:, iss); LLTF(:, iss)]));
@@ -69,4 +75,3 @@ else
     disp(['         Delay: ' num2str(LTF_index - groundtruth) ' Sample(s)']);
 end
 
-save signal/Tx LSTF LLTF
