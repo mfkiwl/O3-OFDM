@@ -1,7 +1,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 % This file gives common paramters for IEEE 802.11n/ac protocol
-% 
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function IEEE80211ac_GlobalVariables
 
@@ -26,7 +26,7 @@ N_TAIL      = 6;            % Tail bits
 MIN_BITS    = 9360;         % The minimal required bits in a frame.
                             % This wants to avoid errors with inproper
                             % vector size.
-                            % It is related to convolutional encoder, 
+                            % It is related to convolutional encoder,
                             % number of data carriers, MCS, etc.
 
 %% Subcarriers
@@ -38,12 +38,12 @@ DATA_INDEX  = DC_INDEX + [-28:-22, -20:-8, -6:-1, 1:6, 8:20, 22:28];
 TONE_INDEX  = DC_INDEX + [-28:-1, 1:28];
 
 %% Preambles and pilot
-global VHT_STS VHT_LTS PILOTS L_CS VHT_CS HT_P_LTF
-VHT_STS = sqrt(1/2)* ...
-    [ 0 0 0 0  1+1j 0 0 0 -1-1j 0 0 0  1+1j 0 0 0 -1-1j 0 0 0 -1-1j 0 0 0  1+1j 0 0 0 ...	% subcarriers -28 : -1  
+global STS LTS PILOTS L_CS VHT_CS LTF_P
+STS = sqrt(1/2)* ...
+    [ 0 0 0 0  1+1j 0 0 0 -1-1j 0 0 0  1+1j 0 0 0 -1-1j 0 0 0 -1-1j 0 0 0  1+1j 0 0 0 ...	% subcarriers -28 : -1
       0 0 0 -1-1j 0 0 0 -1-1j 0 0 0  1+1j 0 0 0  1+1j 0 0 0  1+1j 0 0 0  1+1j 0 0 0 0].';	% subcarriers 1 : 28
-                    
-VHT_LTS = ...
+
+LTS = ...
     [ 1  1  1  1 -1 -1  1  1 -1  1 -1  1  1  1  1  1  1 -1 -1  1  1 -1  1 -1  1  1  1  1 ...  subcarriers -28 : -1
       1 -1 -1  1  1 -1  1 -1  1 -1 -1 -1 -1 -1  1  1 -1 -1  1 -1  1 -1  1  1  1  1 -1 -1 ].';	% subcarriers 1 : 28
 
@@ -74,7 +74,7 @@ VHT_CS{3} = [0, 8, 4];
 VHT_CS{4} = [0, 8, 4, 12];
 
 % HT-LTF mapping matrix
-HT_P_LTF = [ 1, -1,  1,  1;
+LTF_P = [ 1, -1,  1,  1;
              1,  1, -1,  1;
              1,  1,  1, -1;
             -1,  1,  1,  1 ];
@@ -86,13 +86,11 @@ global MCS_TAB MCS_MAX
 MCS_MAX         = 10;
 MCS_TAB.mod     = [2, 4, 4, 16, 16, 64, 64, 64, 256, 256];  % Modulation
 MCS_TAB.rate    = [2, 2, 4,  2,  4,  3,  4,  6,   4,   6];  % Code rate
-                                                            % 2 -> 1/2; 
+                                                            % 2 -> 1/2;
                                                             % 3 -> 2/3;
-                                                            % 4 -> 3/4; 
+                                                            % 4 -> 3/4;
                                                             % 6 -> 5/6
 
 %% Coding
-global SCREAMBLE_POLYNOMIAL SCREAMBLE_INIT CONV_TRELLIS
-SCREAMBLE_POLYNOMIAL    = [1 0 0 0 1 0 0 1];
-SCREAMBLE_INIT          = [0 1 0 0 1 0 1];
+global CONV_TRELLIS
 CONV_TRELLIS            = poly2trellis(7, [133 171]);
