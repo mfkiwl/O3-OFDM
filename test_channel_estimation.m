@@ -1,37 +1,71 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-% OFDM-MIMO channel estimation
-%
-% Copyright (C) 2022  Shiyue He (hsy1995313@gmail.com)
-% 
-% This program is free software: you can redistribute it and/or modify
-% it under the terms of the GNU General Public License as published by
-% the Free Software Foundation, either version 3 of the License, or
-% (at your option) any later version.
-% 
-% This program is distributed in the hope that it will be useful,
-% but WITHOUT ANY WARRANTY; without even the implied warranty of
-% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-% GNU General Public License for more details.
-% 
-% You should have received a copy of the GNU General Public License
-% along with this program.  If not, see <http://www.gnu.org/licenses/>.
+% OFDM-MIMO channel estimation test.
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 clear;
 close all;
 
+addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
+
+%% Model parameters
+pkg load communications;
+
+IEEE80211ac_GlobalVariables;
+
+
 %% Variables
-Ntxs = 2;
+global N_FFT N_CP N_LTFN TONE_INDEX
 
-%% Normalzied channel
-H = exp(2j * pi * rand(Ntxs, Ntxs));
+TOL   = 1e-10;
+NtxMax = 4;                 % the preamble generator supports 1..4 antennas
 
-[~,  LTFtx, DLTF] = OFDM_PreambleGenerator(Ntxs); 
+rand('state', 2024);        % fixed seed: a failure can be reproduced
 
-DLTFRX = zeros(size(DLTF));
-for idltf = 1: size(DLTF, 1)
-    DLTFRX(idltf, :) = (H * DLTF(idltf, :).').';
+%% Channel estimation roundtrip
+n_pass = 0;
+
+fprintf('\nChannel estimation roundtrip\n');
+
+for Ntxs = 1: NtxMax
+
+    % ---- true channel: unit-magnitude random MIMO matrix -----------------
+    H = exp(2j * pi * rand(Ntxs, Ntxs));
+
+    % ---- received DLTF: every subcarrier of every LTF through H ----------
+    [~, ~, DLTF] = OFDM_PreambleGenerator(Ntxs);
+
+    DLTFRX = zeros(size(DLTF));
+    for idltf = 1: size(DLTF, 1)
+        DLTFRX(idltf, :) = (H * DLTF(idltf, :).').';
+    end
+
+    % ---- estimate --------------------------------------------------------
+    CSI = OFDM_ChannelEstimator(DLTFRX, Ntxs, Ntxs);
+
+    % ---- compare on the excited subcarriers ------------------------------
+    max_err = 0;
+    for f = TONE_INDEX(:).'
+        max_err = max(max_err, max(max(abs(squeeze(CSI(f, :, :)) - H))));
+    end
+
+    if max_err < TOL
+        fprintf('  Ntxs = %d : max |CSI - H| = %.1e   PASS\n', Ntxs, max_err);
+        n_pass = n_pass + 1;
+    else
+        fprintf('  Ntxs = %d : max |CSI - H| = %.1e   FAIL\n', Ntxs, max_err);
+    end
+
 end
 
-CSI = OFDM_ChannelEstimator(DLTFRX, Ntxs, Ntxs);
+%% Verdict
+fprintf('\n');
+if n_pass == NtxMax
+    fprintf('=== CH EST: PASS (%d/%d) ===\n\n', n_pass, NtxMax);
+else
+    fprintf('=== CH EST: FAIL (%d/%d) ===\n\n', n_pass, NtxMax);
+    error('Channel estimation regression: %d of %d cases failed.', ...
+          NtxMax - n_pass, NtxMax);
+end

@@ -6,9 +6,7 @@
 clear all;
 close all;
 
-% Module folders: BitDomain / FrequencyDomain / TimeDomain
-addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
+addpath(fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
         fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
 
 %% Model parameters

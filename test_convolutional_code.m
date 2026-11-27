@@ -2,13 +2,6 @@
 %
 % Convolutional coding / decoding test.
 %
-% For every code rate of the IEEE 802.11ac MCS table it encodes random bits,
-% decodes them again and checks that every bit comes back:
-%
-%   PASS  every bit was recovered
-%   FAIL  at least one bit was wrong (the script then raises an error, so a
-%         scripted run also sees a non-zero exit status)
-%
 % Requires the Octave communications package:
 %
 %   pkg install -forge communications
@@ -17,31 +10,12 @@
 clear;
 close all;
 
-% Module folders: BitDomain / FrequencyDomain / TimeDomain
-addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
+addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'));
 
 %% Variables
 Ndata = 240;
 
-% The model functions themselves do no package checking; the test does it
-% here, once, before anything is called.
-NEEDED = {'poly2trellis', 'convenc'};
-
-if any(cellfun(@(f) isempty(which(f)), NEEDED))
-    try
-        pkg load communications;
-    catch
-    end
-end
-
-missing = NEEDED(cellfun(@(f) isempty(which(f)), NEEDED));
-if ~isempty(missing)
-    error(['The Octave communications package is required (missing: %s).  ', ...
-           'Install it with: pkg install -forge communications'], ...
-          strjoin(missing, ', '));
-end
+pkg load communications;
 
 global MCS_TAB MCS_MAX N_TAIL
 

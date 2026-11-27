@@ -2,24 +2,14 @@
 %
 % BER vs SNR curve with AWGN channel
 %
-% Copyright (C) 2022  Shiyue He (hsy1995313@gmail.com)
-% 
-% This program is free software: you can redistribute it and/or modify
-% it under the terms of the GNU General Public License as published by
-% the Free Software Foundation, either version 3 of the License, or
-% (at your option) any later version.
-% 
-% This program is distributed in the hope that it will be useful,
-% but WITHOUT ANY WARRANTY; without even the implied warranty of
-% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-% GNU General Public License for more details.
-% 
-% You should have received a copy of the GNU General Public License
-% along with this program.  If not, see <http://www.gnu.org/licenses/>.
-%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-clear; 
+clear;
 close all;
+
+% Module folders: BitDomain / FrequencyDomain / TimeDomain
+addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
 
 %% Model parameters
 % The OFDM blocks read their constants from the globals set by
@@ -40,7 +30,6 @@ end
 %% Variables
 global MCS_TAB MCS_MAX
 global N_CP N_LTF N_FFT N_LTFN N_TAIL
-global SCREAMBLE_POLYNOMIAL SCREAMBLE_INIT
 global MIN_BITS
 
 MHz         = 1e6;          % 1MHz
@@ -70,7 +59,7 @@ for MCSi = 1: MCS_MAX
 
     % Transmitter
     BitsTX = randi(2, [Nbits, 1]) -1;
-    
+
     Npad = MIN_BITS - mod(size(BitsTX, 1) + N_TAIL, MIN_BITS);
     PadedBitsTX = [BitsTX; zeros(Npad + N_TAIL, 1)];
 
@@ -121,7 +110,7 @@ for MCSi = 1: MCS_MAX
                                         kb, 'left-msb').', [], 1);
         end
 
-        DecodedBits = IEEE80211ac_ConvolutionalDecoder(DecodedBits, Rate);
+        DecodedBits = ViterbiDecoder(DecodedBits, Rate);
 
         % The scrambler is left out, so the decoded bits go straight through
         BitsRX = DecodedBits(1: end - N_TAIL - Npad);
@@ -147,7 +136,7 @@ for MCSi = 1: MCS_MAX
         disp(['    Time synchronization error !']);
     end
     disp(['*************************************']);
-    
+
 end % End of MCS
 end % End of SNR
 

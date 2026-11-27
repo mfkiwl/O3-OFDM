@@ -2,10 +2,6 @@
 %
 % OFDM modulation / demodulation test.
 %
-% For every MCS of the IEEE 802.11ac table it modulates random symbols,
-% passes them through the OFDM modulator and demodulator, and checks that
-% every symbol comes back:
-%
 %   PASS  every symbol was recovered
 %   FAIL  at least one symbol was wrong (the script then raises an error, so
 %         a scripted run also sees a non-zero exit status)
@@ -14,9 +10,7 @@
 clear;
 close all;
 
-% Module folders: BitDomain / FrequencyDomain / TimeDomain
-addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
+addpath(fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
         fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
 
 %% Model parameters
