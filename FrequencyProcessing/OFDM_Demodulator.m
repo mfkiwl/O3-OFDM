@@ -3,15 +3,20 @@
 % Demodulation process
 % Payload_t: (N_FFT * Nsym) x Ntxs matrix in time domain
 % CSI: Estimated CSI
+% enable_phase_tracking: optional flag (default true).
 % RxAmbientData: Demodulated data for ambient source
 % TrackPhase: Phase caused by CFO
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-function [RxAmbientData, TrackPhase] = OFDM_Demodulator(Payload_t, CSI)
+function [RxAmbientData, TrackPhase] = OFDM_Demodulator(Payload_t, CSI, enable_phase_tracking)
 
 global N_CP N_FFT N_DATA PILOT_INDEX
 global TONE_INDEX DATA_INDEX
 global PILOTS
+
+if nargin < 3 || isempty(enable_phase_tracking)
+    enable_phase_tracking = true;
+end
 
 Nsym = size(Payload_t, 1) / (N_CP + N_FFT);
 Nrxs = size(CSI, 2);
@@ -41,13 +46,15 @@ end
 
 %% Phase Tracking with Pilot
 % Pilot is required for Rician channel
-EqualizedPilot = EqualizedData(PILOT_INDEX, :, :);
 TrackPhase = zeros(Nsym, Ntxs);
-for itx = 1: Ntxs
-for isym = 1: Nsym
-    TrackPhase(isym, itx) = mean(angle(EqualizedPilot(:, isym, itx) ./ PILOTS{Ntxs}(:, itx)));
-    EqualizedData(:, isym, itx) = EqualizedData(:, isym, itx) * exp(-1j * TrackPhase(isym, itx));
-end
+if enable_phase_tracking
+    EqualizedPilot = EqualizedData(PILOT_INDEX, :, :);
+    for itx = 1: Ntxs
+    for isym = 1: Nsym
+        TrackPhase(isym, itx) = mean(angle(EqualizedPilot(:, isym, itx) ./ PILOTS{Ntxs}(:, itx)));
+        EqualizedData(:, isym, itx) = EqualizedData(:, isym, itx) * exp(-1j * TrackPhase(isym, itx));
+    end
+    end
 end
 
 %% Reshape
