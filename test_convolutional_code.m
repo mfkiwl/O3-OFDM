@@ -10,7 +10,7 @@
 clear;
 close all;
 
-addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'));
+addpath(fullfile(fileparts(mfilename('fullpath')), 'BitProcessing'));
 
 %% Variables
 Ndata = 240;

@@ -31,7 +31,7 @@ Before running the scripts, load the package and the frame parameters:
 
 Add the module directories:
 
-    addpath('BitDomain', 'FrequencyDomain', 'TimeDomain')
+    addpath('BitProcessing', 'FrequencyProcessing', 'TimeProcessing')
 
 ## MATLAB version
 

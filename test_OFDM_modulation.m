@@ -10,8 +10,8 @@
 clear;
 close all;
 
-addpath(fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
+addpath(fullfile(fileparts(mfilename('fullpath')), 'FrequencyProcessing'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'TimeProcessing'));
 
 %% Model parameters
 pkg load communications;
