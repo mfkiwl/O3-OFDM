@@ -27,10 +27,10 @@
 
 clear; close all; clc;
 
-% Module folders: BitDomain / FrequencyDomain / TimeDomain
-addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
+% Module folders: BitProcessing / FrequencyProcessing / TimeProcessing
+addpath(fullfile(fileparts(mfilename('fullpath')), 'BitProcessing'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'FrequencyProcessing'), ...
+        fullfile(fileparts(mfilename('fullpath')), 'TimeProcessing'));
 
 % Make sure the model files are on the path even when the script is started
 % from another directory.

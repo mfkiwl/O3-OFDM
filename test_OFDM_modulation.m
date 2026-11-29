@@ -24,13 +24,10 @@ Ntxs  = 1;
 
 global MCS_TAB MCS_MAX DATA_INDEX PILOT_INDEX N_PILOT N_FFT N_DATA N_CP
 
-rand('state', 2024);        % fixed seed: a failure can be reproduced
+rand('state', 2026);        % fixed seed: a failure can be reproduced
 
-%% OFDM modulator / demodulator roundtrip
+%% OFDM modulator / demodulator
 n_pass = 0;
-
-fprintf('\nOFDM modulator / demodulator roundtrip\n');
-
 for MCS_Index = 1: MCS_MAX
 
     Mod = MCS_TAB.mod(MCS_Index);

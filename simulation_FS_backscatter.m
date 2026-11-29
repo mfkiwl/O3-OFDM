@@ -54,7 +54,7 @@ TxFrame = [STF; LTF; DLTF; Payload_t];
 Nts = Nsymbol;                % Tag symbol is related to Ambient transmitter
 
 TagBits = randi(2, [Nts, 1]) -1;    % Backscatter only uses BPSK modulation
-TagBits = ones(Nts, 1);
+
 TagModData = pskmod(TagBits, 2);
 
 % Reflection STF and LTF (4 symbols)
@@ -118,9 +118,8 @@ if AmbientIndex == N_LTF * 2 && TagIndex == N_LTF * 2
     % the frequency-shift backscatter cannot be decoded
     for its = 1: Nts
         DecodedCodeword = HybridSymbols((its -1) * N_DATA +1: its * N_DATA) ~= RxSymbols((its -1) * N_DATA +1: its * N_DATA);
-        sum(DecodedCodeword)
 
-        TagDecodedBits(its) = sum(DecodedCodeword) >= N_DATA/2
+        TagDecodedBits(its) = sum(DecodedCodeword) >= N_DATA/2;
     end
 end
 
