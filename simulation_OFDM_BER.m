@@ -14,18 +14,9 @@ addpath(fullfile(fileparts(mfilename('fullpath')), 'BitProcessing'), ...
 %% Model parameters
 % The OFDM blocks read their constants from the globals set by
 % IEEE80211ac_GlobalVariables, which needs the communications package.
-if isempty(which('qammod')) || isempty(which('poly2trellis'))
-    try
-        pkg load communications;
-    catch
-    end
-end
+pkg load communications;
+IEEE80211ac_GlobalVariables;
 
-try
-    IEEE80211ac_GlobalVariables;
-catch
-    % poly2trellis is not needed by this script
-end
 
 %% Variables
 global MCS_TAB MCS_MAX
@@ -33,7 +24,6 @@ global N_CP N_LTF N_FFT N_LTFN N_TAIL
 global MIN_BITS
 
 MHz         = 1e6;          % 1MHz
-Hz          = 1;
 
 Nbits       = 1024;
 
@@ -41,13 +31,6 @@ SNR_TAB = 1: 3: 30;
 BW = 20 * MHz;
 
 BER = zeros(length(SNR_TAB), MCS_MAX);
-
-%% Scrambler
-% The IEEE 802.11 scrambler is not available in Octave (there is no
-% comm.Scrambler / comm.Descrambler), so it is left out of the chain: the
-% padded payload goes straight to the convolutional encoder and the Viterbi
-% output goes straight to the bit comparison.  Both sides drop the same
-% block, so the BER measurement is unchanged.
 
 %% Transmisstion
 snr_i = 0;
@@ -125,7 +108,7 @@ for MCSi = 1: MCS_MAX
         disp(['*********AWGN Channel Model********']);
         disp(['    SNR: ' num2str(SNR) ' dB']);
         disp(['*********Transmission Result*********']);
-        disp(['    Packet length: ' num2str(length(FrameRX) / BW) ' us']);
+        disp(['    Packet length: ' num2str(length(FrameRX) / BW * MHz) ' us']);
         disp(['    Time synchronization successful!']);
         disp(['    BER: ' num2str(BER(snr_i, MCSi))]);
 

@@ -7,7 +7,7 @@ It covers the baseband processing and algorithms of an OFDM system, including:
 - Convolutional encoding and Viterbi decoding
 - Coarse and fine time synchronization
 - Channel estimation and equalization
-- OFDM backscatter (TODO)
+- OFDM backscatter
 - BLE-to-Wi-Fi cross-technology demos
 - MIMO and hybrid-duplex MIMO (HD-MIMO) simulations (TODO)
 

@@ -20,31 +20,17 @@ pkg load communications;
 global MCS_TAB MCS_MAX N_TAIL
 
 % The model parameters normally come from IEEE80211ac_GlobalVariables.
-if isempty(MCS_MAX)
-    try
-        IEEE80211ac_GlobalVariables;
-    catch
-    end
-end
-
-if isempty(MCS_MAX)
-    MCS_MAX      = 10;
-    MCS_TAB.rate = [2, 2, 4, 2, 4, 3, 4, 6, 4, 6];
-    MCS_TAB.mod  = [2, 4, 4, 16, 16, 64, 64, 64, 256, 256];
-    N_TAIL       = 6;
-end
+IEEE80211ac_GlobalVariables;
 
 % text name of each code rate, indexed by the rate code (2/3/4/6)
 RATE_NAMES = {'', '1/2', '2/3', '3/4', '', '5/6'};
 
 %% Encode / decode every code rate
 RATES  = unique(MCS_TAB.rate(1: MCS_MAX));
-n_pass = 0;
 
 rand('state', 2024);        % fixed seed: a failure can be reproduced
 
-fprintf('\nConvolutional encoder / decoder roundtrip\n');
-
+n_pass = 0;
 for k = 1: numel(RATES)
 
     CodeRate = RATES(k);

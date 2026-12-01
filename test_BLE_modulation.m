@@ -5,10 +5,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 clear; close all;
 
-% Module folders: BitDomain / FrequencyDomain / TimeDomain
-addpath(fullfile(fileparts(mfilename('fullpath')), 'BitDomain'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'FrequencyDomain'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'TimeDomain'));
+addpath(fullfile(fileparts(mfilename('fullpath')), 'FrequencyProcessing'));
 
 %% Variables
 Nbits = 4;

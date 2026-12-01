@@ -6,9 +6,7 @@
 clear;
 close all;
 
-addpath(fullfile(fileparts(mfilename('fullpath')), 'BitProcessing'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'FrequencyProcessing'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'TimeProcessing'));
+addpath(fullfile(fileparts(mfilename('fullpath')), 'FrequencyProcessing'));
 
 %% Model parameters
 pkg load communications;
@@ -24,11 +22,7 @@ NtxMax = 4;                 % the preamble generator supports 1..4 antennas
 
 rand('state', 2024);        % fixed seed: a failure can be reproduced
 
-%% Channel estimation roundtrip
 n_pass = 0;
-
-fprintf('\nChannel estimation roundtrip\n');
-
 for Ntxs = 1: NtxMax
 
     % ---- true channel: unit-magnitude random MIMO matrix -----------------

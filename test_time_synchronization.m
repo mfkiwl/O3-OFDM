@@ -9,8 +9,6 @@ close all;
 addpath(fullfile(fileparts(mfilename('fullpath')), 'FrequencyProcessing'), ...
         fullfile(fileparts(mfilename('fullpath')), 'TimeProcessing'));
 
-%% Model parameters
-% Same parameter source as the OFDM chain (Config.m is retired).
 pkg load communications;
 
 IEEE80211ac_GlobalVariables;
@@ -26,7 +24,6 @@ enable_figure = false;
 
 groundtruth = Nzeros + 320;  % ground truth is the end of the LTF
 
-% Preamble: STF and LTF1 of the 802.11ac preamble
 [LSTF, LLTF] = OFDM_PreambleGenerator(1);
 stream = [zeros(Nzeros, 1); LSTF; LLTF; zeros(Nzeros, 1)];
 
