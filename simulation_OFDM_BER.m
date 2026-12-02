@@ -48,19 +48,10 @@ for MCSi = 1: MCS_MAX
 
     EncodedBits = IEEE80211ac_ConvolutionalEncoder(PadedBitsTX, Rate);
 
-    % Bit -> symbol.  Octave's qammod takes integers (M >= 4 only) and does
-    % not normalise, so the unit-average-power scaling of the MATLAB original
-    % is applied here; otherwise the payload would be far stronger than the
-    % preamble and the correlation-based synchroniser would fail.
-    if Mod == 2
-        ModDataTX = pskmod(EncodedBits, Mod);
-        QamScale  = 1;
-    else
-        kb = log2(Mod);
-        QamRef   = qammod((0: Mod - 1).', Mod);
-        QamScale = sqrt(mean(abs(QamRef) .^ 2));
-        ModDataTX = qammod(bi2de(reshape(EncodedBits, kb, []).', 'left-msb'), Mod) / QamScale;
-    end
+    % Bit -> integer symbol index -> 802.11-normalized constellation
+    kb = log2(Mod);
+    ModDataTX = QAM_Modulator( ...
+        bi2de(reshape(EncodedBits, kb, []).'), Mod);
 
     Payload_t = OFDM_Modulator(ModDataTX);
 
@@ -84,14 +75,10 @@ for MCSi = 1: MCS_MAX
 
         Payload_RX_f = OFDM_Demodulator(Payload_RX_t, CSI);
 
-        % Symbol -> bit (undo the unit-average-power scaling first)
-        if Mod == 2
-            DecodedBits = pskdemod(Payload_RX_f, Mod);
-        else
-            kb = log2(Mod);
-            DecodedBits = reshape(de2bi(qamdemod(Payload_RX_f * QamScale, Mod), ...
-                                        kb, 'left-msb').', [], 1);
-        end
+        % Symbol -> bit.  QAM_Demodulator undoes the 802.11 normalization.
+        kb = log2(Mod);
+        DecodedBits = reshape(de2bi(QAM_Demodulator(Payload_RX_f, Mod), ...
+                                    kb).', [], 1);
 
         DecodedBits = ViterbiDecoder(DecodedBits, Rate);
 

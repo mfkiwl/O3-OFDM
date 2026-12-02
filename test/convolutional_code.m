@@ -10,8 +10,6 @@
 clear;
 close all;
 
-addpath(fullfile(fileparts(mfilename('fullpath')), 'BitProcessing'));
-
 %% Variables
 Ndata = 240;
 
@@ -28,7 +26,7 @@ RATE_NAMES = {'', '1/2', '2/3', '3/4', '', '5/6'};
 %% Encode / decode every code rate
 RATES  = unique(MCS_TAB.rate(1: MCS_MAX));
 
-rand('state', 2024);        % fixed seed: a failure can be reproduced
+rand('state', 2026);        % fixed seed: a failure can be reproduced
 
 n_pass = 0;
 for k = 1: numel(RATES)

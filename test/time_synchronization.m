@@ -6,9 +6,6 @@
 clear all;
 close all;
 
-addpath(fullfile(fileparts(mfilename('fullpath')), 'FrequencyProcessing'), ...
-        fullfile(fileparts(mfilename('fullpath')), 'TimeProcessing'));
-
 pkg load communications;
 
 IEEE80211ac_GlobalVariables;

@@ -43,9 +43,9 @@ TxPadBits = [TxBits; zeros(Npad, Ntxs)];
 % Bit -> integer symbol index -> QAM constellation
 TxInts = zeros(size(TxPadBits, 1) / kb, Ntxs);
 for itx = 1: Ntxs
-    TxInts(:, itx) = bi2de(reshape(TxPadBits(:, itx), kb, []).', 'left-msb');
+    TxInts(:, itx) = bi2de(reshape(TxPadBits(:, itx), kb, []).');
 end
-TxModData = qammod(TxInts, Mod);
+TxModData = QAM_Modulator(TxInts, Mod);
 
 Payload_t = OFDM_Modulator(TxModData);
 TxFrame = [STF; LTF; DLTF; Payload_t];
@@ -71,7 +71,7 @@ if LTF_index == N_LTF * 2   % If sync is correct
     RxPadBits = zeros(size(RxModData, 1) * kb, Ntxs);
     for itx = 1: Ntxs
         RxPadBits(:, itx) = reshape( ...
-            de2bi(qamdemod(RxModData(:, itx), Mod), kb, 'left-msb').', [], 1);
+            de2bi(QAM_Demodulator(RxModData(:, itx), Mod), kb).', [], 1);
     end
     RxBits = RxPadBits(1: end - Npad, :);
 

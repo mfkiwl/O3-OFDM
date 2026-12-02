@@ -6,8 +6,6 @@
 clear;
 close all;
 
-addpath(fullfile(fileparts(mfilename('fullpath')), 'FrequencyProcessing'));
-
 %% Model parameters
 pkg load communications;
 
@@ -20,7 +18,7 @@ global N_FFT N_CP N_LTFN TONE_INDEX
 TOL   = 1e-10;
 NtxMax = 4;                 % the preamble generator supports 1..4 antennas
 
-rand('state', 2024);        % fixed seed: a failure can be reproduced
+rand('state', 2026);        % fixed seed: a failure can be reproduced
 
 n_pass = 0;
 for Ntxs = 1: NtxMax

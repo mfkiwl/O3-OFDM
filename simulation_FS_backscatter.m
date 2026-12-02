@@ -45,7 +45,7 @@ TxSymbols = randi(MCS_TAB.mod(MCSi), [N_DATA * Nsymbol, 1]) - 1;
 % The scrambler is not available in Octave (comm.Scrambler), so the padded
 % payload goes straight to the modulator.
 [STF, LTF, DLTF] = OFDM_PreambleGenerator(1);
-TxModData = qammod(TxSymbols, MCS_TAB.mod(MCSi));
+TxModData = QAM_Modulator(TxSymbols, MCS_TAB.mod(MCSi));
 Payload_t = OFDM_Modulator(TxModData);
 
 TxFrame = [STF; LTF; DLTF; Payload_t];
@@ -55,12 +55,12 @@ Nts = Nsymbol;                % Tag symbol is related to Ambient transmitter
 
 TagBits = randi(2, [Nts, 1]) -1;    % Backscatter only uses BPSK modulation
 
-TagModData = pskmod(TagBits, 2);
+TagModData = QAM_Modulator(TagBits, 2);
 
 % Reflection STF and LTF (4 symbols)
 % Channel estimation training sequence (4 symbols);
 TagTrainBits = [zeros(4, 1); zeros(2, 1); 1; 1];
-BTF = pskmod(TagTrainBits, 2);
+BTF = QAM_Modulator(TagTrainBits, 2);
 
 % Backscatter embeds one symbol for each OFDM symbol
 TagFrame = kron([BTF; TagModData], ones(N_CP + N_FFT, 1));
@@ -86,7 +86,7 @@ if AmbientIndex == N_LTF * 2   % If sync is correct
     % so the tracker would interpret the tag as a common phase and remove it.
     RxPayload_f = OFDM_Demodulator(RxPayload_t, CSId, false);
 
-    RxSymbols = qamdemod(RxPayload_f, MCS_TAB.mod(MCSi));
+    RxSymbols = QAM_Demodulator(RxPayload_f, MCS_TAB.mod(MCSi));
 
 end
 
@@ -102,7 +102,7 @@ if TagIndex == N_LTF * 2   % If sync is correct
 
     HybridPayload_f = OFDM_Demodulator(HybridPayload_t, CSIr, false);
 
-    HybridSymbols = qamdemod(HybridPayload_f, MCS_TAB.mod(MCSi));
+    HybridSymbols = QAM_Demodulator(HybridPayload_f, MCS_TAB.mod(MCSi));
 
 end
 
